@@ -1,4 +1,5 @@
 import base64
+import sys
 import anthropic
 import csv
 from pathlib import Path
@@ -7,13 +8,20 @@ import math
 
 
 client = anthropic.Anthropic()
-model_name = "claude-haiku-5-5"
-prompt = "What kind of place is this? Answer with exactly one word from: gym, bedroom, kitchen, beach, office."
+model_name = sys.argv[1]
+prompt_name = sys.argv[2]
+run_name = sys.argv[3]
+
 
 results_dir = Path("results")
 results_dir.mkdir(exist_ok=True)
-model_path = results_dir/f"{model_name}.csv"
 
+PROMPTS = {}
+PROMPTS["v1"] = "What kind of place is this? Answer with exactly one word from: gym, bedroom, kitchen, beach, office."
+PROMPTS["v2"] = "What kind of place is this? Reply with exactly one lowercase word from this list and nothing else: gym, bedroom, kitchen, beach, office."
+
+model_path = results_dir / f"{model_name}_{prompt_name}_{run_name}.csv"
+prompt= PROMPTS[prompt_name]
 gold_path = Path("gold.csv")
 
 image_paths = {}
