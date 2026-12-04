@@ -153,7 +153,8 @@ def score_file(results_file, verbose=True):
         "missing": missing_count,
         "cost_per_1k": cost_per_1k,
         "avg_latency": average_time_elapsed,
-        "correct_by_image": correct_by_image
+        "correct_by_image": correct_by_image,
+        "avg_out_tokens": total_out_tokens / len(results) if results else 0.0,
     }
 
 
