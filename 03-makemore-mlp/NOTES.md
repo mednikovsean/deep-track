@@ -21,7 +21,7 @@
 - dev: tune settings (layer size, embedding size, learning rate)
 - test: check once at the very end, otherwise you start tuning to it
 - overfitting = train loss much lower than dev loss. the model memorized instead of learning patterns
-- my final dev loss: ____ (vs 2.454 for the bigram)
+- my final dev loss: 2.784 (vs 2.454 for the bigram)
 
 ## Bugs I hit
 - computed emb outside the training loop → "backward through the graph a second time." it has to be recomputed every step
