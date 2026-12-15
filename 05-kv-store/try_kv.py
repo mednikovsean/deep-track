@@ -4,6 +4,7 @@ from kv import KVStore
 if os.path.exists("test.db"):
     os.remove("test.db")   # start fresh every run
 
+# ---------- Stage 1: set and get ----------
 db = KVStore("test.db")
 db.set("a", "1")
 db.set("a", "2")
@@ -12,50 +13,65 @@ db.set("b", "hello, world")
 assert db.get("a") == "2"
 assert db.get("b") == "hello, world"
 assert db.get("zzz") is None
-print("Stage 1 passed")
+db.close()
+print("Stage 1 (set/get) passed")
 
-db2 = KVStore("test.db")   # a brand-new object, as if the program restarted
-assert db2.get("a") == "2"
-assert db2.get("b") == "hello, world"
-print("Stage 2 passed")
+# ---------- Stage 2: survive a restart ----------
+db = KVStore("test.db")    # a brand-new object, as if the program restarted
+assert db.get("a") == "2"
+assert db.get("b") == "hello, world"
+print("Stage 2 (restart) passed")
 
+# ---------- Stage 4: delete with tombstones ----------
 db.delete("a")
 assert db.get("a") is None
 assert db.get_by_scan("a") is None
+db.close()
 
-db3 = KVStore("test.db")          # restart
-assert db3.get("a") is None       # still deleted after restart
-assert db3.get("b") == "hello, world"
+db = KVStore("test.db")    # restart
+assert db.get("a") is None              # still deleted after restart
+assert db.get("b") == "hello, world"
 
-db3.set("a", "back")              # can it come back to life?
-assert db3.get("a") == "back"
-print("Stage 3 (delete) passed")
+db.set("a", "back")                     # can it come back to life?
+assert db.get("a") == "back"
+print("Stage 4 (delete) passed")
 
+# ---------- Stage 5: compaction ----------
 for i in range(1000):
-    db3.set("counter", str(i))          # lots of junk lines
+    db.set("counter", str(i))           # lots of junk lines
 
 before = os.path.getsize("test.db")
-db3.compact()
+db.compact()
 after = os.path.getsize("test.db")
-print(before, "->", after)
+print("  file size:", before, "->", after, "bytes")
 
 assert after < before
-assert db3.get("counter") == "999"
-assert db3.get("b") == "hello, world"
-assert db3.get("a") == "back"
+assert db.get("counter") == "999"
+assert db.get("b") == "hello, world"
+assert db.get("a") == "back"
+db.close()
 
-db4 = KVStore("test.db")                # restart after compaction
-assert db4.get("counter") == "999"
-print("Stage 4 (compaction) passed")
+db = KVStore("test.db")    # restart after compaction
+assert db.get("counter") == "999"
+assert db.get("a") == "back"
+db.close()
+print("Stage 5 (compaction) passed")
 
+# ---------- Stage 6: crash safety ----------
 with open("test.db", "ab") as f:
-    f.write(b'["half", "wri')            # simulate a crash mid-write
+    f.write(b'["half", "wri')           # simulate a crash mid-write
 
-db5 = KVStore("test.db")                 # must NOT crash
-assert db5.get("half") is None
-assert db5.get("b") == "hello, world"
+db = KVStore("test.db")    # must NOT crash
+assert db.get("half") is None
+assert db.get("b") == "hello, world"
 
-db5.set("c", "after crash")              # writing still works
-db6 = KVStore("test.db")
-assert db6.get("c") == "after crash"
-print("Stage 5 (crash safety) passed")
+db.set("c", "after crash")              # writing still works
+db.close()
+
+db = KVStore("test.db")    # restart
+assert db.get("c") == "after crash"
+assert db.get("b") == "hello, world"
+db.close()
+print("Stage 6 (crash safety) passed")
+
+print("All tests passed")

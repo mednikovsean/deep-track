@@ -6,23 +6,23 @@ class KVStore:
         self.path = path
         self.index = {}
         self._load_index()
+        self.file = open(self.path, "ab")
 
     def set(self, key, value):
        key_value_pair = [key, value]
-       with open(self.path, "ab") as file:
-           file.seek(0, os.SEEK_END)
-           offset = file.tell()
-           record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
-           file.write(record)
-           self.index[key] = offset
+       record = (json.dumps([key, value]) + "\n").encode("utf-8")
+       self.file.seek(0, os.SEEK_END)
+       offset = self.file.tell()
+       self.file.write(record)
+       self.file.flush()                  # push it to disk so get() can read it
+       self.index[key] = offset
 
     def delete(self, key):
         key_value_pair = [key, None]
         record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
-        with open(self.path, "ab") as file:
-            file.write(record)
+        self.file.write(record)
+        self.file.flush()
         self.index.pop(key, None)
-            
                 
     def get_by_scan(self, key):
         result = None
@@ -57,7 +57,9 @@ class KVStore:
                 key_value_pair = [key, value]
                 record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
                 file.write(record)
+        self.file.close()                      # NEW: let go of the old file
         os.replace(tmp_path, self.path)
+        self.file = open(self.path, "ab")      # NEW: open the new file
         self.index = new_index
 
 
@@ -78,6 +80,9 @@ class KVStore:
                     offset += len(line)
             with open(self.path, "r+b") as file:
                 file.truncate(offset)
+                
+    def close(self):
+        self.file.close()
 
 
 
