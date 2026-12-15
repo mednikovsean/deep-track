@@ -1,0 +1,1 @@
+Get by index is 9000x faster than get by scan (7.5 microseconds vs 67 milliseconds)

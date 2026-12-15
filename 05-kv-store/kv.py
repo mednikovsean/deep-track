@@ -46,6 +46,21 @@ class KVStore:
                 result = stored_value
         return result
 
+    def compact(self):
+        tmp_path = self.path + ".tmp"
+        new_index = {}
+        with open(tmp_path, "wb") as file:
+            for key in self.index:
+                value = self.get(key)
+                offset = file.tell()
+                new_index[key] = offset
+                key_value_pair = [key, value]
+                record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
+                file.write(record)
+        os.replace(tmp_path, self.path)
+        self.index = new_index
+
+
     def _load_index(self):
         if not os.path.exists(self.path): 
             return

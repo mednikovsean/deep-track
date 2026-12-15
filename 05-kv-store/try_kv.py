@@ -30,3 +30,20 @@ assert db3.get("b") == "hello, world"
 db3.set("a", "back")              # can it come back to life?
 assert db3.get("a") == "back"
 print("Stage 3 (delete) passed")
+
+for i in range(1000):
+    db3.set("counter", str(i))          # lots of junk lines
+
+before = os.path.getsize("test.db")
+db3.compact()
+after = os.path.getsize("test.db")
+print(before, "->", after)
+
+assert after < before
+assert db3.get("counter") == "999"
+assert db3.get("b") == "hello, world"
+assert db3.get("a") == "back"
+
+db4 = KVStore("test.db")                # restart after compaction
+assert db4.get("counter") == "999"
+print("Stage 4 (compaction) passed")
