@@ -1,2 +1,5 @@
 .ipynb_checkpoints/
 04-eval-harness/images/
+__pycache__/
+*.db
+*.tmp

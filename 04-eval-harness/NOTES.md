@@ -22,6 +22,6 @@ Following Table 4-7 guidelines, I'd need 100 examples to detect a 10 point diffe
 
 v2 asked for one lowercase word, both prompts had zero recorded format violations and v2 cost less. v2 used 10.5 output tokens per image, down from 26.2 on average across three v1 runs, a 60% reduction.
 
-In the consistency check office_o05 was the only image flagged, correct in 1 of 3 Haiku v1 runs.
+In the consistency check office_05 was the only image flagged, correct in 1 of 3 Haiku v1 runs.
 
 To make the test better we need to add more images per category, add harder mixed-use scenes and run each model-combination prompt multiple times on the same dataset. We also need to save the raw responses so we can measure whether the strict prompt changes formatting. 
