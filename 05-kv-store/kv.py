@@ -4,23 +4,63 @@ import os
 class KVStore:
     def __init__(self, path):
         self.path = path
+        self.index = {}
+        self._load_index()
 
     def set(self, key, value):
        key_value_pair = [key, value]
-       with open(self.path, "a", encoding="utf-8") as file:
-           file.write(json.dumps(key_value_pair)+"\n")
-           
-            
+       with open(self.path, "ab") as file:
+           file.seek(0, os.SEEK_END)
+           offset = file.tell()
+           record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
+           file.write(record)
+           self.index[key] = offset
 
-    def get(self, key):
+    def delete(self, key):
+        key_value_pair = [key, None]
+        record = (json.dumps(key_value_pair)+"\n").encode("utf-8")
+        with open(self.path, "ab") as file:
+            file.write(record)
+        self.index.pop(key, None)
+            
+                
+    def get_by_scan(self, key):
         result = None
         if os.path.exists(self.path): 
-            with open(self.path, "r", encoding="utf-8") as file:
+            with open(self.path, "rb") as file:
                 for line in file:
-                    stored_key, stored_value = json.loads(line)
+                    stored_key, stored_value = json.loads(line.decode("utf-8"))
                     if stored_key == key:
-                        result = stored_value
-                        
-            
+                        result = stored_value   
         return result
+    
+    def get(self, key):
+        result = None
+        if key not in self.index:
+            return result
+        else:
+            with open(self.path, "rb") as file:
+                file.seek(self.index[key])
+                line = file.readline()
+                stored_key, stored_value = json.loads(line.decode("utf-8"))
+                result = stored_value
+        return result
+
+    def _load_index(self):
+        if not os.path.exists(self.path): 
+            return
+        else:
+            with open(self.path, "rb") as file:
+                offset = 0
+                for line in file:
+                    key, value = json.loads(line.decode("utf-8"))
+                    if value is not None:
+                        self.index[key] = offset
+                    else:
+                        self.index.pop(key, None)
+                    offset += len(line)
+
+
+
+
         
