@@ -47,3 +47,15 @@ assert db3.get("a") == "back"
 db4 = KVStore("test.db")                # restart after compaction
 assert db4.get("counter") == "999"
 print("Stage 4 (compaction) passed")
+
+with open("test.db", "ab") as f:
+    f.write(b'["half", "wri')            # simulate a crash mid-write
+
+db5 = KVStore("test.db")                 # must NOT crash
+assert db5.get("half") is None
+assert db5.get("b") == "hello, world"
+
+db5.set("c", "after crash")              # writing still works
+db6 = KVStore("test.db")
+assert db6.get("c") == "after crash"
+print("Stage 5 (crash safety) passed")

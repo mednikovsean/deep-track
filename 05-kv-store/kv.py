@@ -68,12 +68,16 @@ class KVStore:
             with open(self.path, "rb") as file:
                 offset = 0
                 for line in file:
+                    if not line.endswith(b"\n"):
+                        break
                     key, value = json.loads(line.decode("utf-8"))
                     if value is not None:
                         self.index[key] = offset
                     else:
                         self.index.pop(key, None)
                     offset += len(line)
+            with open(self.path, "r+b") as file:
+                file.truncate(offset)
 
 
 
