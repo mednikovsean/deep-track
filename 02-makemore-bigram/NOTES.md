@@ -16,6 +16,8 @@
 - lower is better. my counting model got ~2.454
 - random guessing = -log(1/27) ≈ 3.30, so anything below that means the model learned something
 - smoothing: add 1 to every count (N+1) so no pair has probability 0, otherwise log(0) = infinite loss
+- why 3.30: random guessing gives each char 1/27, and -log(1/27) = 3.30. it's the "knows nothing" baseline
+- adding 1 = smoothing (not normalizing). it prevents log(0) = infinite loss
 
 ## Neural net version
 - one-hot encode the input char (a 27-long vector with a single 1)

@@ -10,6 +10,8 @@
 - .view(-1, 3 * emb_size) flattens the 3 vectors into one long row to feed the hidden layer
 - hidden layer: tanh. output layer: 27 logits
 - F.cross_entropy(logits, Y) = softmax + NLL in one step. faster and numerically safer than doing it by hand
+- why embeddings beat one-hot: one-hot treats every char as equally different. embeddings are small learned vectors, so chars that behave alike end up close together and share what the model learns
+- this is the idea behind vector search: turn text into vectors, find the nearest ones (e.g. "mask reveal" → matching clips)
 
 ## Training
 - minibatches: each step uses 32 random examples instead of all of them. the gradient is noisier but each step is much faster
@@ -22,6 +24,9 @@
 - test: check once at the very end, otherwise you start tuning to it
 - overfitting = train loss much lower than dev loss. the model memorized instead of learning patterns
 - my final dev loss: 2.784 (vs 2.454 for the bigram)
+- overfitting fixes: more data, regularization ((W**2).mean() penalty), a smaller model, or stop training earlier
+- adding neurons or a bigger embedding fixes UNDERFITTING (train and dev both high), not overfitting
+- test set: the danger is me tuning to it, not the model memorizing it. that's what dev is for
 
 ## Bugs I hit
 - computed emb outside the training loop → "backward through the graph a second time." it has to be recomputed every step
